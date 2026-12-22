@@ -8,6 +8,7 @@ import { ANATOMY2 } from './anatomy2.js';
 import { BODY } from './body.js';
 import { BIOLOGY } from './biology.js';
 import { VEHICLES2, MACHINES } from './machines.js';
+import { VIETNAM } from './vietnam.js';
 import { makeRng } from '../lib/rng.js';
 import { build, flatten, allocate, shuffleIndex, normalize } from '../lib/sampling.js';
 
@@ -18,6 +19,7 @@ export const CATALOG = [
   ...ENGINES.map((e) => ({ ...e, kind: 'machine', category: 'Engines' })),
   ...[...VEHICLES, ...VEHICLES2].map((v) => ({ ...v, kind: 'machine', category: 'Vehicles' })),
   ...MACHINES.map((m) => ({ ...m, kind: 'machine', category: 'Machines' })),
+  ...VIETNAM.map((v) => ({ ...v, kind: 'machine', category: 'Việt Nam' })),
 ];
 
 export const isMachine = (i) => CATALOG[i]?.kind === 'machine';
@@ -62,7 +64,8 @@ export function buildModel(index, n, seed = 0) {
   for (let i = 0; i < n; i++) {
     const g = groups[group[i]], o = i * 4, j = i * 3;
     offset[o] = g.offset[0] * scale; offset[o + 1] = g.offset[1] * scale; offset[o + 2] = g.offset[2] * scale; offset[o + 3] = g.stage;
-    tint[j] = g.color[0]; tint[j + 1] = g.color[1]; tint[j + 2] = g.color[2];
+    const sign = g.reveal ? -1 : 1;   // negative colour = hidden until exploded
+    tint[j] = sign * g.color[0]; tint[j + 1] = sign * g.color[1]; tint[j + 2] = sign * g.color[2];
     const st = gs[group[i]];
     for (let k = 0; k < 3; k++) {
       st.sum[k] += target[j + k];

@@ -188,14 +188,14 @@ export class Renderer {
     if (d.trails) {
       const T = this.pTrails;
       gl.useProgram(T.p);
-      this.m4(T, 'u_mvp', d.projView); this.v3(T, 'u_color', d.color); this.f1(T, 'u_tint_mix', d.tintMix);
+      this.m4(T, 'u_mvp', d.projView); this.v3(T, 'u_color', d.color); this.f1(T, 'u_explode', d.explode ?? 0); this.f1(T, 'u_tint_mix', d.tintMix);
       this.f1(T, 'u_alpha', d.alpha); this.f1(T, 'u_trail', d.trailLen ?? 0.06);
       this.f1(T, 'u_sel', d.sel ?? -100); this.f1(T, 'u_cut_on', d.cutOn ? 1 : 0); this.f1(T, 'u_cut', d.cut ?? 0);
       gl.bindVertexArray(this.vTrails[this.cur]); gl.drawArraysInstanced(gl.LINES, 0, 2, this.n);
     }
     const Pp = this.pPoints;
     gl.useProgram(Pp.p);
-    this.m4(Pp, 'u_mvp', d.projView); this.v3(Pp, 'u_color', d.color); this.f1(Pp, 'u_tint_mix', d.tintMix);
+    this.m4(Pp, 'u_mvp', d.projView); this.v3(Pp, 'u_color', d.color); this.f1(Pp, 'u_explode', d.explode ?? 0); this.f1(Pp, 'u_tint_mix', d.tintMix);
     this.f1(Pp, 'u_alpha', d.alpha); this.f1(Pp, 'u_point_px', d.pointPx); this.f1(Pp, 'u_gain', d.gain ?? 0.22);
     this.f1(Pp, 'u_sel', d.sel ?? -100); this.f1(Pp, 'u_cut_on', d.cutOn ? 1 : 0); this.f1(Pp, 'u_cut', d.cut ?? 0);
     this.f1(Pp, 'u_flow', d.flow ?? 0); this.f1(Pp, 'u_time', d.time ?? 0);

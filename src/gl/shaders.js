@@ -105,6 +105,7 @@ uniform float u_point_px;    // point size in px at distance 1 (scaled with fram
 uniform float u_sel;         // selected part id: it glows, everything else dims (-100 = none)
 uniform float u_cut_on;      // cut-away: hide everything beyond the plane x = u_cut
 uniform float u_cut;
+uniform float u_explode;
 uniform float u_flow;        // travelling pulses of light (blood / air flow)
 uniform float u_time;
 out vec3 v_col;
@@ -114,13 +115,14 @@ void main() {
   gl_Position = u_mvp * vec4(in_pos, 1.0);
   gl_PointSize = clamp(u_point_px / gl_Position.w, 1.0, 12.0);
   float speed = length(in_vel);
-  vec3 base = mix(u_color, in_tint, u_tint_mix);
+  vec3 base = mix(u_color, abs(in_tint), u_tint_mix);
   if (u_sel > -50.0) base *= abs(in_group - u_sel) < 0.5 ? 1.8 : 0.25;
   base *= 1.0 + u_flow * 1.6 * pow(max(0.0, sin(in_pos.y * 9.0 - u_time * 5.0)), 14.0);
   float edge = u_cut_on * (1.0 - smoothstep(0.0, 0.03, u_cut - in_pos.x));      // glowing cross-section face
   base = mix(base, vec3(1.0), edge * 0.7) * (1.0 + edge);
   v_col = mix(base, vec3(1.0), clamp(speed * 0.18, 0.0, 0.75));   // fast = hotter / whiter
   v_a = u_alpha;
+  if (in_tint.x < 0.0) v_a *= mix(1.0, smoothstep(0.1, 0.6, u_explode), u_tint_mix);
 }`;
 
 export const PARTICLE_FS = `#version 300 es
@@ -152,6 +154,7 @@ uniform vec3 u_color;
 uniform float u_tint_mix;
 uniform float u_alpha;
 uniform float u_trail;               // trail length in seconds of motion
+uniform float u_explode;
 out vec3 v_col;
 out float v_a;
 void main() {
@@ -159,8 +162,9 @@ void main() {
   vec3 p = in_pos - in_vel * (u_trail * tail);
   gl_Position = u_mvp * vec4(p, 1.0);
   float speed = length(in_vel);
-  v_col = mix(mix(u_color, in_tint, u_tint_mix), vec3(1.0), 0.3);
+  v_col = mix(mix(u_color, abs(in_tint), u_tint_mix), vec3(1.0), 0.3);
   v_a = u_alpha * (1.0 - tail) * clamp(speed * 0.5 - 0.1, 0.0, 1.0);   // only moving particles streak
+  if (in_tint.x < 0.0) v_a *= mix(1.0, smoothstep(0.1, 0.6, u_explode), u_tint_mix);
   if (u_sel > -50.0 && abs(in_group - u_sel) >= 0.5) v_a *= 0.25;
   if (u_cut_on > 0.5 && in_pos.x > u_cut) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); v_a = 0.0; }
 }`;

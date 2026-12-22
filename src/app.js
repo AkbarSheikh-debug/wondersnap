@@ -234,7 +234,10 @@ class App {
       this.spin += (yaw - this.spin) * kr; this.pitch += (pitch - this.pitch) * kr;
     } else {
       this.grab = null;
-      if (!(vis && (busyHand || twoHands))) {
+      if (def.front) {                       // flags and names must face the viewer, never mirrored
+        this.spin += wrapPi(def.viewYaw - this.spin) * (1 - Math.exp(-dt * 3));
+        this.pitch *= Math.exp(-dt * 1.5);
+      } else if (!(vis && (busyHand || twoHands))) {
         if (this.autoRotate && this.sel < 0) this.spin += dt * 0.35 * (1 - this.explode);
         if (this.explode > 0 && def.viewYaw !== undefined) {
           const d = ((((def.viewYaw - this.spin) % Math.PI) + Math.PI * 1.5) % Math.PI) - Math.PI / 2;
@@ -290,7 +293,7 @@ class App {
     const alpha = st.alpha(t);
 
     this.renderer.draw({
-      projView: this.projView, globeMvp: mul4(this.projView, rotY4(0.1 * t)), color: this.color, tintMix: this.tintMix,
+      projView: this.projView, globeMvp: mul4(this.projView, rotY4(0.1 * t)), color: this.color, tintMix: this.tintMix, explode: this.explode,
       alpha, trails: this.trails, trailLen: 0.06, pointPx: this.canvas.height * 0.012 * Math.sqrt(this.zoom), gain: this.gain,
       video: { has: this.hasVideo && this.camOn, dim: 0.65 }, sel, cutOn: this.cut.on && formed, cut: this.cut.x, flow: this.flow, time: t,
     });
